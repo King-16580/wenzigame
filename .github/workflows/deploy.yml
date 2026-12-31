@@ -1,0 +1,135 @@
+name: Deploy to ECS
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+# 同一时间只允许一个部署任务，避免两次发布互相覆盖
+concurrency:
+  group: deploy-ecs-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  REGISTRY: crpi-ku3g65lp01o32fem.cn-shenzhen.personal.cr.aliyuncs.com
+  IMAGE_REPO: crpi-ku3g65lp01o32fem.cn-shenzhen.personal.cr.aliyuncs.com/momogame/wenzi_game
+
+jobs:
+  build:
+    name: 检查并构建镜像
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.meta.outputs.image }}
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 语法检查
+        run: npm run check
+
+      - name: 检查 ACR 凭据
+        env:
+          ACR_USERNAME: ${{ secrets.ACR_USERNAME }}
+          ACR_PASSWORD: ${{ secrets.ACR_PASSWORD }}
+        run: |
+          if [ -z "$ACR_USERNAME" ] || [ -z "$ACR_PASSWORD" ]; then
+            echo "::error::缺少仓库 Secrets：ACR_USERNAME / ACR_PASSWORD（阿里云容器镜像服务凭据）"
+            exit 1
+          fi
+
+      - name: 登录阿里云 ACR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+
+      - name: 构建并推送镜像
+        id: meta
+        run: |
+          set -euo pipefail
+          SHORT_SHA="$(printf '%s' "$GITHUB_SHA" | cut -c1-7)"
+          IMAGE="${IMAGE_REPO}:${SHORT_SHA}"
+          echo "image=${IMAGE}" >> "$GITHUB_OUTPUT"
+          docker build --tag "$IMAGE" --tag "${IMAGE_REPO}:latest" .
+          docker push "$IMAGE"
+          docker push "${IMAGE_REPO}:latest"
+          echo "已推送镜像：$IMAGE"
+
+  deploy:
+    name: 部署到 ECS
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出部署脚本
+        uses: actions/checkout@v4
+
+      - name: 通过 SSH 发布到 ECS
+        env:
+          ECS_HOST: ${{ vars.ECS_HOST || '120.77.8.24' }}
+          ECS_SSH_PORT: ${{ vars.ECS_SSH_PORT || '22' }}
+          ECS_APP_PORT: ${{ vars.ECS_APP_PORT || '5173' }}
+          ECS_USER: ${{ secrets.ECS_USER || 'root' }}
+          ECS_SSH_KEY: ${{ secrets.ECS_SSH_KEY }}
+          ECS_KNOWN_HOSTS: ${{ secrets.ECS_KNOWN_HOSTS }}
+          ACR_USERNAME: ${{ secrets.ACR_USERNAME }}
+          ACR_PASSWORD: ${{ secrets.ACR_PASSWORD }}
+          IMAGE: ${{ needs.build.outputs.image }}
+          CONTAINER_NAME: ${{ vars.ECS_CONTAINER_NAME || 'momo-wenzi' }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$ECS_SSH_KEY" ]; then
+            echo "::error::缺少仓库 Secret：ECS_SSH_KEY（部署用 SSH 私钥）"
+            exit 1
+          fi
+
+          SSH_DIR="$(mktemp -d)"
+          trap 'rm -rf "$SSH_DIR"' EXIT
+          chmod 700 "$SSH_DIR"
+
+          KEY_FILE="$SSH_DIR/id_deploy"
+          KNOWN_HOSTS="$SSH_DIR/known_hosts"
+          printf '%s\n' "$ECS_SSH_KEY" | tr -d '\r' > "$KEY_FILE"
+          chmod 600 "$KEY_FILE"
+
+          if [ -n "${ECS_KNOWN_HOSTS:-}" ]; then
+            printf '%s\n' "$ECS_KNOWN_HOSTS" | tr -d '\r' > "$KNOWN_HOSTS"
+          else
+            ssh-keyscan -p "$ECS_SSH_PORT" "$ECS_HOST" > "$KNOWN_HOSTS" 2>/dev/null
+            if [ ! -s "$KNOWN_HOSTS" ]; then
+              echo "::error::无法获取 $ECS_HOST:$ECS_SSH_PORT 的主机指纹，请检查网络或在 Secrets 中配置 ECS_KNOWN_HOSTS"
+              exit 1
+            fi
+          fi
+
+          SSH_OPTS=(
+            -i "$KEY_FILE"
+            -p "$ECS_SSH_PORT"
+            -o BatchMode=yes
+            -o ConnectTimeout=20
+            -o ServerAliveInterval=30
+            -o StrictHostKeyChecking=yes
+            -o UserKnownHostsFile="$KNOWN_HOSTS"
+          )
+          REMOTE="${ECS_USER}@${ECS_HOST}"
+
+          echo "在 ECS 上登录 ACR ..."
+          printf '%s' "$ACR_PASSWORD" | ssh "${SSH_OPTS[@]}" "$REMOTE" \
+            "docker login --username $(printf '%q' "$ACR_USERNAME") --password-stdin $(printf '%q' "$REGISTRY")"
+
+          echo "开始在 ECS 上部署 $IMAGE ..."
+          ssh "${SSH_OPTS[@]}" "$REMOTE" \
+            "bash -s -- $(printf '%q' "$IMAGE") $(printf '%q' "$CONTAINER_NAME") $(printf '%q' "$ECS_APP_PORT")" \
+            < scripts/deploy-ecs.sh
+
+          echo "部署完成：$IMAGE"
