@@ -1,6 +1,6 @@
 name: CI
 
-# CI：每次 commit 推送到任意分支时自动运行，只做检查和镜像构建验证，不部署
+# CI：每次 commit 推送到任意分支时自动运行，只做检查和镜像构建验证，不部署  
 on:
   push:
     branches:
