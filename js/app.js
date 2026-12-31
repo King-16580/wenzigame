@@ -489,6 +489,54 @@
     toast('声音关掉啦，点右上角的小喇叭打开声音', '🔇');
   }
 
+  /* 中文语音引擎直接读拼音字母（如 a、o、e、bà）时，常会按英文字母读成 A/B/C。
+     把拼音音节换成同音汉字后再交给语音引擎，让它们用中文发音读出来。 */
+  var PINYIN_SPEECH_FALLBACK = {
+    b: '玻', p: '坡', m: '摸', f: '佛', d: '得', t: '特', n: '讷', l: '勒',
+    g: '哥', k: '科', h: '喝', j: '鸡', q: '七', x: '西',
+    zh: '知', ch: '吃', sh: '诗', r: '日', z: '资', c: '雌', s: '思', y: '衣', w: '乌',
+    a: '啊', o: '噢', e: '婀', i: '衣', u: '乌', 'ü': '迂',
+    ai: '哀', ei: '诶', ui: '威', ao: '凹', ou: '欧', iu: '优', ie: '耶', 'üe': '约',
+    er: '儿', an: '安', en: '恩', in: '因', un: '温', 'ün': '晕',
+    ang: '昂', eng: '鞥', ing: '英', ong: '嗡',
+    'ā': '阿', 'á': '啊', 'ǎ': '啊', 'à': '啊',
+    'é': '鹅', 'è': '饿', 'ě': '鹅',
+    'ú': '乌', 'ǔ': '乌', 'ù': '乌', 'ǐ': '椅',
+    ba: '爸', ma: '妈', ge: '哥', di: '弟', zi: '资', ci: '雌', si: '思',
+    zhi: '知', chi: '吃', shi: '诗', ri: '日', yi: '衣', wu: '乌', yu: '鱼',
+    ye: '耶', yue: '约', yuan: '圆', yin: '因', yun: '云', ying: '英',
+    'bá': '拔', bai: '掰', 'cā': '擦', 'chuí': '垂', 'chuāng': '窗', 'dā': '搭', 'dēng': '灯',
+    'fó': '佛', gui: '归', 'guì': '贵', 'gǔ': '古', 'huá': '滑', 'huār': '花儿',
+    ju: '居', jun: '军', 'jū': '居', 'jūn': '军', liu: '流', 'mà': '骂', 'má': '麻', 'ní': '泥',
+    'piāo': '飘', 'pāng': '乓', 'pīng': '乒', 'qiú': '球', qu: '区', shui: '水',
+    'tuō': '拖', xiu: '休', 'xiù': '秀', xu: '需', 'xū': '需',
+    'yuǎn': '远', 'yóu': '游', 'yǎn': '眼', 'yǐ': '椅', 'yǒng': '泳',
+    'zhé': '折', 'zī': '资', 'ǎo': '袄', 'yīng': '英'
+  };
+  var PINYIN_SPEECH = null;
+
+  function buildPinyinSpeechMap() {
+    var map = {};
+    var chars = (DATA && DATA.chars) || {};
+    Object.keys(chars).forEach(function (ch) {
+      var raw = chars[ch];
+      var py = String((raw && raw[0]) || '').trim();
+      if (py && py.indexOf(' ') < 0 && !map[py]) map[py] = ch;
+    });
+    Object.keys(PINYIN_SPEECH_FALLBACK).forEach(function (k) {
+      map[k] = PINYIN_SPEECH_FALLBACK[k];
+    });
+    return map;
+  }
+
+  function speechSafeText(text) {
+    var str = String(text == null ? '' : text);
+    if (!PINYIN_SPEECH) PINYIN_SPEECH = buildPinyinSpeechMap();
+    return str.replace(/[A-Za-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜüńňǹḿ]+/g, function (token) {
+      return PINYIN_SPEECH[token] || token;
+    });
+  }
+
   function speakText(text, opts, quiet) {
     if (!Audio || !state.soundOn || !text) return false;
     if (!Audio.hasChineseVoice()) {
@@ -496,7 +544,7 @@
       return false;
     }
     try {
-      return Audio.speak(text, opts || {});
+      return Audio.speak(speechSafeText(text), opts || {});
     } catch (err) {
       return false;
     }
@@ -2301,7 +2349,7 @@
       pinyinGroupHTML('整体认读', p.zhengti, 'zheng');
     var points = (p.points || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
     var examples = (p.examples || []).map(function (ex) {
-      return '<button class="pinyin-example" type="button" data-action="speak-lesson-text" data-text="' + esc(ex[1] + '，' + ex[0]) + '">' +
+      return '<button class="pinyin-example" type="button" data-action="speak-lesson-text" data-text="' + esc(ex[1]) + '">' +
         '<span class="pe-pinyin">' + esc(ex[0]) + '</span><span class="pe-desc">' + esc(ex[1]) + '</span>' +
       '</button>';
     }).join('');
