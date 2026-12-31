@@ -1,0 +1,5 @@
+.playwright-mcp
+start.bat
+node_modules
+.git
+data

@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="墨墨识字岛 —— 统编版（2024 年秋）一年级上册语文识字闯关游戏。8 个单元、41 关、280 个识字、100 个写字，听音选字、看图识字、拼音课、课文朗读、描红练字，满星解锁下一关，每天 5 分钟快乐识字。">
+  <meta name="theme-color" content="#FBF3E2">
+  <title>墨墨识字岛 · 一年级上册语文识字游戏（统编版）</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-screen="home">
+
+  <!-- ======================= SVG 图标与墨墨吉祥物 ======================= -->
+  <svg class="svg-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <linearGradient id="momoBodyGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#3F9E8F"/>
+        <stop offset="0.55" stop-color="#287A76"/>
+        <stop offset="1" stop-color="#184C59"/>
+      </linearGradient>
+      <linearGradient id="momoFaceGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#FFFEF8"/>
+        <stop offset="1" stop-color="#FFEDCB"/>
+      </linearGradient>
+    </defs>
+
+    <symbol id="icon-star" viewBox="0 0 24 24">
+      <path d="M12 2.2l3 6.1 6.7.9-4.9 4.7 1.2 6.7L12 17.4l-6 3.2 1.2-6.7L2.3 9.2 9 8.3 12 2.2z"/>
+    </symbol>
+
+    <!-- 墨墨 · 开心表情 -->
+    <symbol id="momo-mascot" viewBox="0 0 360 420">
+      <ellipse cx="180" cy="392" rx="112" ry="16" fill="#21384A" opacity=".13"/>
+      <!-- 小脚 -->
+      <ellipse cx="138" cy="370" rx="31" ry="16" fill="#184C59" stroke="#21384A" stroke-width="6"/>
+      <ellipse cx="222" cy="370" rx="31" ry="16" fill="#184C59" stroke="#21384A" stroke-width="6"/>
+      <!-- 左手挥挥 -->
+      <path d="M94 300 C 64 292 44 270 40 244" fill="none" stroke="#21384A" stroke-width="27" stroke-linecap="round"/>
+      <path d="M94 300 C 64 292 44 270 40 244" fill="none" stroke="#2F8B80" stroke-width="17" stroke-linecap="round"/>
+      <circle cx="37" cy="236" r="18" fill="#FFF4DC" stroke="#21384A" stroke-width="6"/>
+      <!-- 小嫩芽 -->
+      <path d="M180 54 C 177 34 185 21 199 12" fill="none" stroke="#21384A" stroke-width="6" stroke-linecap="round"/>
+      <path d="M188 28 C 172 14 158 16 148 25 C 159 41 176 42 188 28 Z" fill="#8BCB8B" stroke="#21384A" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M192 22 C 206 6 223 8 233 17 C 223 33 206 34 192 22 Z" fill="#A9DC9C" stroke="#21384A" stroke-width="5" stroke-linejoin="round"/>
+      <!-- 墨滴身体 -->
+      <path d="M180 48 C 168 102 75 171 65 256 C 57 328 113 380 180 380 C 247 380 303 328 295 256 C 285 171 192 102 180 48 Z" fill="url(#momoBodyGrad)" stroke="#21384A" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M150 126 C 121 157 102 192 96 226" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" opacity=".32"/>
+      <!-- 脸蛋 -->
+      <ellipse cx="180" cy="252" rx="84" ry="72" fill="url(#momoFaceGrad)" stroke="#21384A" stroke-width="6"/>
+      <g class="mascot-eyes">
+        <ellipse cx="151" cy="242" rx="11" ry="15" fill="#21384A"/>
+        <ellipse cx="209" cy="242" rx="11" ry="15" fill="#21384A"/>
+        <circle cx="155" cy="236" r="4.5" fill="#FFFFFF"/>
+        <circle cx="213" cy="236" r="4.5" fill="#FFFFFF"/>
+      </g>
+      <ellipse cx="121" cy="273" rx="15" ry="9" fill="#F59A8B" opacity=".72"/>
+      <ellipse cx="239" cy="273" rx="15" ry="9" fill="#F59A8B" opacity=".72"/>
+      <path d="M162 275 Q 180 296 198 275" fill="none" stroke="#21384A" stroke-width="6" stroke-linecap="round"/>
+      <!-- 红围巾 -->
+      <path d="M103 318 Q 180 357 258 314 L 264 339 Q 180 385 96 343 Z" fill="#F26B3A" stroke="#21384A" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M146 362 L 132 401 L 157 391 L 168 411 L 178 367 Z" fill="#F26B3A" stroke="#21384A" stroke-width="6" stroke-linejoin="round"/>
+      <!-- 右手拿毛笔 -->
+      <path d="M268 303 C 294 304 310 292 318 276" fill="none" stroke="#21384A" stroke-width="27" stroke-linecap="round"/>
+      <path d="M268 303 C 294 304 310 292 318 276" fill="none" stroke="#2F8B80" stroke-width="17" stroke-linecap="round"/>
+      <path d="M302 304 L 339 181" stroke="#21384A" stroke-width="15" stroke-linecap="round"/>
+      <path d="M302 304 L 339 181" stroke="#E2A45E" stroke-width="8" stroke-linecap="round"/>
+      <path d="M325 187 C 329 159 339 133 350 114 C 355 143 353 169 348 189 Z" fill="#21384A" stroke="#21384A" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M340 162 C 342 148 345 136 349 125" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity=".35"/>
+      <circle cx="311" cy="289" r="18" fill="#FFF4DC" stroke="#21384A" stroke-width="6"/>
+    </symbol>
+
+    <!-- 墨墨 · 欢呼表情 -->
+    <symbol id="momo-mascot-cheer" viewBox="0 0 360 420">
+      <ellipse cx="180" cy="392" rx="112" ry="16" fill="#21384A" opacity=".13"/>
+      <ellipse cx="138" cy="370" rx="31" ry="16" fill="#184C59" stroke="#21384A" stroke-width="6"/>
+      <ellipse cx="222" cy="370" rx="31" ry="16" fill="#184C59" stroke="#21384A" stroke-width="6"/>
+      <path d="M94 300 C 62 286 40 258 38 226" fill="none" stroke="#21384A" stroke-width="27" stroke-linecap="round"/>
+      <path d="M94 300 C 62 286 40 258 38 226" fill="none" stroke="#2F8B80" stroke-width="17" stroke-linecap="round"/>
+      <circle cx="36" cy="216" r="18" fill="#FFF4DC" stroke="#21384A" stroke-width="6"/>
+      <path d="M180 54 C 177 34 185 21 199 12" fill="none" stroke="#21384A" stroke-width="6" stroke-linecap="round"/>
+      <path d="M188 28 C 172 14 158 16 148 25 C 159 41 176 42 188 28 Z" fill="#8BCB8B" stroke="#21384A" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M192 22 C 206 6 223 8 233 17 C 223 33 206 34 192 22 Z" fill="#A9DC9C" stroke="#21384A" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M180 48 C 168 102 75 171 65 256 C 57 328 113 380 180 380 C 247 380 303 328 295 256 C 285 171 192 102 180 48 Z" fill="url(#momoBodyGrad)" stroke="#21384A" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M150 126 C 121 157 102 192 96 226" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" opacity=".32"/>
+      <ellipse cx="180" cy="252" rx="84" ry="72" fill="url(#momoFaceGrad)" stroke="#21384A" stroke-width="6"/>
+      <g class="mascot-eyes">
+        <path d="M136 246 Q 151 226 166 246" fill="none" stroke="#21384A" stroke-width="7" stroke-linecap="round"/>
+        <path d="M194 246 Q 209 226 224 246" fill="none" stroke="#21384A" stroke-width="7" stroke-linecap="round"/>
+      </g>
+      <ellipse cx="118" cy="270" rx="15" ry="9" fill="#F59A8B" opacity=".78"/>
+      <ellipse cx="242" cy="270" rx="15" ry="9" fill="#F59A8B" opacity=".78"/>
+      <path d="M159 272 Q 180 308 201 272 Z" fill="#21384A" stroke="#21384A" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M171 291 Q 180 284 189 291 Q 185 300 176 298 Z" fill="#F58C7A"/>
+      <path d="M103 318 Q 180 357 258 314 L 264 339 Q 180 385 96 343 Z" fill="#F26B3A" stroke="#21384A" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M146 362 L 132 401 L 157 391 L 168 411 L 178 367 Z" fill="#F26B3A" stroke="#21384A" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M268 303 C 296 296 316 274 322 246" fill="none" stroke="#21384A" stroke-width="27" stroke-linecap="round"/>
+      <path d="M268 303 C 296 296 316 274 322 246" fill="none" stroke="#2F8B80" stroke-width="17" stroke-linecap="round"/>
+      <path d="M302 304 L 339 181" stroke="#21384A" stroke-width="15" stroke-linecap="round"/>
+      <path d="M302 304 L 339 181" stroke="#E2A45E" stroke-width="8" stroke-linecap="round"/>
+      <path d="M325 187 C 329 159 339 133 350 114 C 355 143 353 169 348 189 Z" fill="#21384A" stroke="#21384A" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="311" cy="289" r="18" fill="#FFF4DC" stroke="#21384A" stroke-width="6"/>
+      <circle cx="324" cy="236" r="18" fill="#FFF4DC" stroke="#21384A" stroke-width="6"/>
+    </symbol>
+  </svg>
+
+  <div class="paper-grain" aria-hidden="true"></div>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <main id="main">
+
+    <!-- ======================= 首页 ======================= -->
+    <section class="screen home-screen is-active" data-screen="home" aria-labelledby="home-title">
+      <div class="home-inner">
+        <header class="home-nav">
+          <div class="brand" aria-label="墨墨识字岛">
+            <span class="brand-mark" aria-hidden="true">墨</span>
+            <span class="brand-name">墨墨识字岛</span>
+          </div>
+          <div class="nav-actions">
+            <button class="btn-text nav-account js-account-btn" type="button" data-action="open-account" aria-label="登录，跨设备同步闯关记录">👤 登录</button>
+            <button class="btn-text nav-parents" type="button" data-action="open-parents">给爸爸妈妈</button>
+            <span class="star-chip" aria-label="已收集的小星星">
+              <svg class="star-svg star-svg--gold" aria-hidden="true"><use href="#icon-star"></use></svg>
+              <span>已收集</span>
+              <b id="star-total" class="js-total-stars">0</b>
+              <span class="star-chip-total js-total-max">/ 328</span>
+            </span>
+            <button class="icon-btn js-sound-toggle" type="button" data-action="toggle-sound" aria-label="关闭声音" aria-pressed="true">
+              <span aria-hidden="true">🔊</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow">
+              <span class="eyebrow-spark" aria-hidden="true">✦</span>
+              一年级上册 · 统编版语文
+            </div>
+            <h1 id="home-title" class="hero-title">
+              和墨墨一起，<br>
+              去<span class="brush-highlight">识字岛<svg class="brush-underline" viewBox="0 0 320 26" preserveAspectRatio="none" aria-hidden="true"><path d="M6 17 C 64 5 124 22 182 11 C 226 3 274 9 314 15" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></svg></span>探险！
+            </h1>
+            <p class="hero-sub">
+              听一听、认一认、写一写，每天 5 分钟，<br class="sub-break">认识 <strong class="js-char-total">280</strong> 个生字朋友，闯过 <strong class="js-level-total">41</strong> 关，学会 <strong class="js-write-total">100</strong> 个写字。
+            </p>
+
+            <div class="hero-cta">
+              <button class="btn btn-primary btn-xl" type="button" data-action="start-adventure">
+                <span aria-hidden="true">🚀</span>
+                <span class="js-home-cta-text">开始闯关</span>
+                <span class="btn-arrow" aria-hidden="true">→</span>
+              </button>
+              <button class="btn btn-cream btn-lg" type="button" data-action="open-cards">
+                <span aria-hidden="true">🃏</span>
+                <span>逛逛字卡小屋</span>
+              </button>
+              <button class="btn btn-text hero-map-link" type="button" data-action="open-map">
+                <span aria-hidden="true">🗺️</span>
+                <span>闯关地图</span>
+              </button>
+            </div>
+
+            <div class="hero-progress">
+              <div class="progress-islands" id="home-progress-islands" aria-hidden="true"></div>
+              <p class="home-progress-text" id="home-progress-text">已收集 0 / 328 颗小星星 · 共 41 关</p>
+            </div>
+
+            <ul class="feature-stamps" aria-label="游戏特色">
+              <li><span aria-hidden="true">🎧</span> 听音选字</li>
+              <li><span aria-hidden="true">🖼️</span> 看图识字</li>
+              <li><span aria-hidden="true">🔤</span> 拼音课文</li>
+              <li><span aria-hidden="true">✍️</span> 描红练字</li>
+            </ul>
+          </div>
+
+          <div class="hero-art" aria-hidden="true">
+            <svg class="hero-scene" viewBox="0 0 620 560" role="presentation">
+              <defs>
+                <linearGradient id="sceneSky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#D9F1F7"/>
+                  <stop offset="1" stop-color="#FDF2CF"/>
+                </linearGradient>
+                <linearGradient id="sceneSun" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#FFE07A"/>
+                  <stop offset="1" stop-color="#FFB93E"/>
+                </linearGradient>
+              </defs>
+
+              <!-- 背景天空大贴纸 -->
+              <path d="M88 300 C 58 196 140 84 286 68 C 430 52 566 130 574 262 C 582 392 466 496 316 508 C 180 518 112 418 88 300 Z" fill="url(#sceneSky)" stroke="#21384A" stroke-width="5" opacity=".92"/>
+              <path d="M118 304 C 94 214 164 112 294 100 C 418 88 536 156 542 268" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 18" opacity=".85"/>
+
+              <!-- 太阳 -->
+              <g class="sun-rays" transform="translate(506 94)">
+                <g stroke="#F26B3A" stroke-width="7" stroke-linecap="round">
+                  <line x1="0" y1="-78" x2="0" y2="-96"/>
+                  <line x1="55" y1="-55" x2="68" y2="-68"/>
+                  <line x1="78" y1="0" x2="96" y2="0"/>
+                  <line x1="55" y1="55" x2="68" y2="68"/>
+                  <line x1="-55" y1="55" x2="-68" y2="68"/>
+                  <line x1="-78" y1="0" x2="-96" y2="0"/>
+                </g>
+              </g>
+              <circle cx="506" cy="94" r="50" fill="url(#sceneSun)" stroke="#21384A" stroke-width="6"/>
+              <circle cx="490" cy="84" r="9" fill="#FFF3C4" opacity=".9"/>
+
+              <!-- 云朵 -->
+              <g class="scene-cloud cloud-a" fill="#FFFDF6" stroke="#21384A" stroke-width="5" stroke-linejoin="round" transform="translate(58 92) scale(.86)">
+                <path d="M40 96 C 22 96 10 83 10 67 C 10 49 24 36 42 37 C 49 13 74 0 101 5 C 121 -14 158 -9 174 14 C 201 8 226 26 228 51 C 245 55 257 69 254 84 C 252 92 245 96 234 96 Z"/>
+              </g>
+              <g class="scene-cloud cloud-b" fill="#FFFDF6" stroke="#21384A" stroke-width="5" stroke-linejoin="round" transform="translate(362 184) scale(.52)">
+                <path d="M40 96 C 22 96 10 83 10 67 C 10 49 24 36 42 37 C 49 13 74 0 101 5 C 121 -14 158 -9 174 14 C 201 8 226 26 228 51 C 245 55 257 69 254 84 C 252 92 245 96 234 96 Z"/>
+              </g>
+
+              <!-- 小飞鸟 -->
+              <g fill="none" stroke="#21384A" stroke-width="4.5" stroke-linecap="round">
+                <path d="M120 224 q 11 -13 22 0 q 11 -13 22 0"/>
+                <path d="M174 194 q 8 -10 16 0 q 8 -10 16 0"/>
+              </g>
+
+              <!-- 后山 -->
+              <path d="M16 460 C 88 376 184 384 252 436 C 330 364 466 370 610 456 L 610 566 L 16 566 Z" fill="#CBE9D0" stroke="#21384A" stroke-width="5" stroke-linejoin="round"/>
+              <path d="M-12 520 C 68 458 162 464 238 504 C 322 450 432 458 524 502 C 562 482 604 480 644 494 L 644 572 L -12 572 Z" fill="#9AD1AE" stroke="#21384A" stroke-width="5" stroke-linejoin="round"/>
+
+              <!-- 小树 -->
+              <g transform="translate(36 398)">
+                <rect x="34" y="58" width="18" height="46" rx="7" fill="#C88B55" stroke="#21384A" stroke-width="5"/>
+                <circle cx="43" cy="40" r="34" fill="#8BCB8B" stroke="#21384A" stroke-width="5"/>
+                <circle cx="18" cy="58" r="23" fill="#A5D8A0" stroke="#21384A" stroke-width="5"/>
+                <circle cx="68" cy="58" r="23" fill="#A5D8A0" stroke="#21384A" stroke-width="5"/>
+              </g>
+              <g transform="translate(544 408) scale(.8)">
+                <rect x="34" y="58" width="18" height="46" rx="7" fill="#C88B55" stroke="#21384A" stroke-width="5"/>
+                <circle cx="43" cy="40" r="34" fill="#F6C453" stroke="#21384A" stroke-width="5"/>
+                <circle cx="18" cy="58" r="23" fill="#FFD978" stroke="#21384A" stroke-width="5"/>
+                <circle cx="68" cy="58" r="23" fill="#FFD978" stroke="#21384A" stroke-width="5"/>
+              </g>
+
+              <!-- 小路 -->
+              <path d="M96 488 C 170 462 236 520 318 482 C 396 446 468 470 552 442" fill="none" stroke="#FFFDF6" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 17" opacity=".92"/>
+
+              <!-- 小岛前景 -->
+              <path d="M84 520 C 116 462 504 462 536 520 C 554 552 476 564 310 564 C 144 564 66 552 84 520 Z" fill="#F6D581" stroke="#21384A" stroke-width="5" stroke-linejoin="round"/>
+              <path d="M114 506 C 162 456 458 456 506 506 C 442 532 178 532 114 506 Z" fill="#8FCB8B" stroke="#21384A" stroke-width="5" stroke-linejoin="round"/>
+
+              <!-- 小花与草 -->
+              <g stroke="#21384A" stroke-width="4" stroke-linecap="round" fill="none">
+                <path d="M148 512 q -4 -14 -12 -18"/>
+                <path d="M158 508 q 6 -13 14 -16"/>
+                <path d="M480 510 q -5 -13 -13 -16"/>
+              </g>
+              <g>
+                <circle cx="134" cy="492" r="8" fill="#F7A8A0" stroke="#21384A" stroke-width="3.5"/>
+                <circle cx="134" cy="492" r="3" fill="#FFC94A"/>
+                <circle cx="496" cy="492" r="8" fill="#FFFDF6" stroke="#21384A" stroke-width="3.5"/>
+                <circle cx="496" cy="492" r="3" fill="#FFC94A"/>
+                <circle cx="176" cy="528" r="7" fill="#FFC94A" stroke="#21384A" stroke-width="3.5"/>
+                <circle cx="458" cy="530" r="7" fill="#F7A8A0" stroke="#21384A" stroke-width="3.5"/>
+              </g>
+            </svg>
+
+            <!-- 漂浮的字卡 -->
+            <span class="float-tile tile-1">日<i>rì</i></span>
+            <span class="float-tile tile-2">花<i>huā</i></span>
+            <span class="float-tile tile-3">山<i>shān</i></span>
+            <span class="float-tile tile-4">月<i>yuè</i></span>
+
+            <!-- 墨墨 -->
+            <div class="hero-mascot">
+              <svg viewBox="0 0 360 420" role="presentation"><use href="#momo-mascot"></use></svg>
+            </div>
+
+            <!-- 小招牌 -->
+            <div class="hero-sign">
+              <span class="hero-sign-nail" aria-hidden="true"></span>
+              <span class="hero-sign-text">墨墨识字岛</span>
+              <span class="hero-sign-pinyin">MOMO · SHIZI ISLAND</span>
+            </div>
+          </div>
+        </div>
+
+        <footer class="home-foot">
+          <span>适合 6–7 岁 · 统编版一年级上册 · 每次 5 分钟</span>
+          <span class="foot-dot" aria-hidden="true">·</span>
+          <span>听一听，读一读，把汉字装进口袋里</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ======================= 闯关地图 ======================= -->
+    <section class="screen map-screen" data-screen="map" aria-labelledby="map-title" hidden>
+      <div class="page-wrap">
+        <header class="sub-head">
+          <button class="btn btn-cream btn-back" type="button" data-action="go-home">
+            <span aria-hidden="true">←</span> 回首页
+          </button>
+          <div class="sub-title">
+            <span class="kicker">闯关地图 · 统编版一年级上册</span>
+            <h2 id="map-title">跟着课本，一关一关往上闯！</h2>
+          </div>
+          <div class="head-tools">
+            <span class="star-chip star-chip--map" aria-label="已收集的小星星">
+              <svg class="star-svg star-svg--gold" aria-hidden="true"><use href="#icon-star"></use></svg>
+              <b class="js-total-stars">0</b><span class="star-chip-total js-total-max">/ 328</span>
+            </span>
+            <button class="icon-btn js-sound-toggle" type="button" data-action="toggle-sound" aria-label="关闭声音" aria-pressed="true">
+              <span aria-hidden="true">🔊</span>
+            </button>
+          </div>
+        </header>
+
+        <p class="map-note" id="map-note">共 41 关、9 个学习单元，每关拿到 8 颗满星，才能解锁下一关哦！</p>
+
+        <div class="map-continue" id="map-continue" hidden><!-- JS 渲染：继续最新关卡 --></div>
+
+        <div class="map-board">
+          <div class="unit-sections" id="level-list"><!-- JS 渲染 --></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 答题 ======================= -->
+    <section class="screen quiz-screen" data-screen="quiz" aria-labelledby="prompt-title" hidden>
+      <div class="quiz-wrap">
+        <header class="quiz-hud">
+          <div class="hud-row">
+            <button class="quiz-exit" type="button" data-action="exit-quiz" aria-label="离开本关，回到地图">
+              <span class="quiz-exit-arrow" aria-hidden="true">←</span>
+              <span class="quiz-exit-label">离开本关</span>
+            </button>
+            <div class="hud-title">
+              <span id="quiz-level-name">1 天地人</span>
+              <span class="hud-sep" aria-hidden="true">·</span>
+              <span id="quiz-counter">第 1 / 8 题</span>
+            </div>
+            <div class="hud-tools">
+              <span class="star-chip star-chip--round" aria-label="本轮获得的小星星">
+                <svg class="star-svg star-svg--gold" aria-hidden="true"><use href="#icon-star"></use></svg>
+                <b id="round-stars">0</b>
+              </span>
+              <button class="icon-btn js-sound-toggle" type="button" data-action="toggle-sound" aria-label="关闭声音" aria-pressed="true">
+                <span aria-hidden="true">🔊</span>
+              </button>
+            </div>
+          </div>
+          <ol class="quiz-track" id="quiz-track" aria-label="答题进度"></ol>
+        </header>
+
+        <div class="quiz-stage">
+          <div class="prompt-card" id="quiz-prompt"><!-- JS 渲染 --></div>
+          <div class="options-grid" id="quiz-options"><!-- JS 渲染 --></div>
+          <div class="feedback-panel" id="feedback-panel" role="status" aria-live="polite" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 结算 ======================= -->
+    <section class="screen result-screen" data-screen="result" aria-labelledby="result-title" hidden>
+      <div class="result-wrap">
+        <div class="result-rays" aria-hidden="true"></div>
+        <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
+        <div class="result-card">
+          <div class="result-top">
+            <div class="result-mascot" aria-hidden="true">
+              <svg viewBox="0 0 360 420"><use href="#momo-mascot-cheer"></use></svg>
+            </div>
+            <div class="result-heading">
+              <span class="result-kicker" id="result-kicker">第一单元 · 识字 · 1 天地人</span>
+              <h2 id="result-title">闯关成功！</h2>
+              <p class="result-message" id="result-message">满分小达人！</p>
+            </div>
+          </div>
+
+          <div class="result-stars" id="result-stars" aria-label="获得的星星"></div>
+          <p class="result-sub" id="result-sub"></p>
+          <div class="result-badges" id="result-badges"></div>
+
+          <div class="result-recap" id="result-recap"></div>
+          <div class="result-actions" id="result-actions"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 字卡小屋 ======================= -->
+    <section class="screen cards-screen" data-screen="cards" aria-labelledby="cards-title" hidden>
+      <div class="page-wrap">
+        <header class="sub-head">
+          <button class="btn btn-cream btn-back" type="button" data-action="go-home">
+            <span aria-hidden="true">←</span> 回首页
+          </button>
+          <div class="sub-title">
+            <span class="kicker">识字百宝箱</span>
+            <h2 id="cards-title">字卡小屋</h2>
+          </div>
+          <div class="head-tools">
+            <span class="star-chip star-chip--map" aria-label="已收集的小星星">
+              <svg class="star-svg star-svg--gold" aria-hidden="true"><use href="#icon-star"></use></svg>
+              <b class="js-total-stars">0</b><span class="star-chip-total js-total-max">/ 328</span>
+            </span>
+            <button class="icon-btn js-sound-toggle" type="button" data-action="toggle-sound" aria-label="关闭声音" aria-pressed="true">
+              <span aria-hidden="true">🔊</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="cards-intro">
+          <p>点一点字卡，听读音、看词语，还能在田字格里<b>描一描</b>；拼音课、课文和知识宝典也都在这里。</p>
+          <span class="cards-count" id="cards-count">共 280 个识字卡</span>
+        </div>
+
+        <div class="cards-tabs" id="cards-tabs" role="tablist" aria-label="字卡小屋栏目"><!-- JS 渲染 --></div>
+        <div class="cards-panel" id="cards-panel"><!-- JS 渲染 --></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="overlay-root"></div>
+  <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript-note">这个识字游戏需要开启 JavaScript 才能玩哦，请在浏览器设置中允许 JavaScript。</div>
+  </noscript>
+
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
