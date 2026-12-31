@@ -3923,6 +3923,74 @@ button:focus:not(:focus-visible) {
   line-height: 1.68;
 }
 
+.free-play-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 2px solid rgba(33, 56, 74, 0.18);
+  border-radius: 16px;
+  background: #FFF8E8;
+}
+
+.free-play-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.free-play-copy strong {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.free-play-copy span {
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.58;
+}
+
+.free-play-toggle {
+  flex: none;
+  min-width: 86px;
+  padding: 8px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.18s ease, color 0.18s ease;
+}
+
+.free-play-toggle:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+.free-play-toggle:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.free-play-toggle.is-on {
+  background: var(--jade);
+  color: #FFFFFF;
+}
+
+.free-play-toggle:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+
 .info-foot {
   display: flex;
   align-items: center;

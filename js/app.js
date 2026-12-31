@@ -101,6 +101,8 @@
     screen: 'home',
     soundOn: true,
     bestStars: {},
+    completed: {},
+    freePlay: false,
     cardsTab: 'chars',
     cardsFilter: 'all',
     writeFilter: 'all',
@@ -399,11 +401,16 @@
     return !!lv && (state.bestStars[lv.id] || 0) >= roundTotal();
   }
 
-  /* 满星解锁：第一关默认开放，之后每一关都要等前一关拿到满星才解锁 */
+  function isLevelPassed(lv) {
+    return !!lv && (!!state.completed[lv.id] || (state.bestStars[lv.id] || 0) > 0);
+  }
+
+  /* 过关解锁：第一关默认开放，之后每一关只要完成前一关就能解锁，不必拿到满星 */
   function isLevelUnlocked(levelOrIndex) {
+    if (state.freePlay) return true;
     var idx = typeof levelOrIndex === 'number' ? levelOrIndex : levels.indexOf(levelOrIndex);
     if (idx <= 0) return true;
-    return isLevelFull(levels[idx - 1]);
+    return isLevelPassed(levels[idx - 1]);
   }
 
   function unitStars(u) {
@@ -423,6 +430,7 @@
       var data = JSON.parse(raw);
       if (!data || typeof data !== 'object') return;
       if (typeof data.soundOn === 'boolean') state.soundOn = data.soundOn;
+      if (typeof data.freePlay === 'boolean') state.freePlay = data.freePlay;
       if (typeof data.owner === 'string' && data.owner) state.owner = data.owner;
       if (data.bestStars && typeof data.bestStars === 'object') {
         levels.forEach(function (lv) {
@@ -430,6 +438,14 @@
           state.bestStars[lv.id] = Number.isFinite(n) ? clamp(Math.floor(n), 0, roundTotal()) : 0;
         });
       }
+      if (data.completed && typeof data.completed === 'object') {
+        levels.forEach(function (lv) {
+          if (data.completed[lv.id]) state.completed[lv.id] = true;
+        });
+      }
+      levels.forEach(function (lv) {
+        if ((state.bestStars[lv.id] || 0) > 0) state.completed[lv.id] = true;
+      });
     } catch (err) {
       /* 隐私模式或禁用存储时，安静地使用默认进度 */
     }
@@ -439,6 +455,8 @@
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
         bestStars: state.bestStars,
+        completed: state.completed,
+        freePlay: state.freePlay,
         soundOn: state.soundOn,
         owner: state.owner || 'guest'
       }));
@@ -611,13 +629,16 @@
     });
   }
 
-  /* 最新可继续的关卡：第一关尚未满星的已解锁关卡（全部满星时返回 null） */
+  /* 最新可继续的关卡：优先返回已解锁但还没开始过的关卡，其次返回已解锁且尚未满星的关卡（全部满星时返回 null） */
   function latestProgressLevel() {
+    var partial = null;
     for (var i = 0; i < levels.length; i++) {
       var lv = levels[i];
-      if (isLevelUnlocked(lv.index) && !isLevelFull(lv)) return lv;
+      if (!isLevelUnlocked(lv.index) || isLevelFull(lv)) continue;
+      if ((state.bestStars[lv.id] || 0) === 0 && !isLevelPassed(lv)) return lv;
+      if (!partial) partial = lv;
     }
-    return null;
+    return partial;
   }
 
   function renderContinueCard() {
@@ -631,15 +652,15 @@
       return;
     }
     var best = state.bestStars[lv.id] || 0;
+    var started = best > 0 || isLevelPassed(lv);
     var perLevel = roundTotal();
-    var left = Math.max(0, perLevel - best);
     wrap.hidden = false;
-    wrap.innerHTML = '<button class="continue-card" type="button" data-action="start-level" data-level-id="' + lv.id + '" aria-label="继续闯关：' + esc(lv.kicker + '，' + lv.name + '，还差 ' + left + ' 颗满星') + '">' +
+    wrap.innerHTML = '<button class="continue-card" type="button" data-action="start-level" data-level-id="' + lv.id + '" aria-label="继续闯关：' + esc(lv.kicker + '，' + lv.name + '，最好成绩 ' + best + ' 颗星') + '">' +
       '<span class="continue-flag" aria-hidden="true">📍</span>' +
       '<span class="continue-copy">' +
-        '<span class="continue-kicker">' + (best > 0 ? '从最新关卡继续' : '下一关') + ' · 第 ' + lv.seq + ' 关</span>' +
+        '<span class="continue-kicker">' + (started ? '从最新关卡继续' : '下一关') + ' · 第 ' + lv.seq + ' 关</span>' +
         '<strong class="continue-name">' + esc(lv.name) + '</strong>' +
-        '<span class="continue-sub">' + (best > 0 ? '已获得 ' + best + ' / ' + perLevel + ' 颗星，再拿 ' + left + ' 颗满星就能解锁下一关' : '这一关还没开始，去收集 ' + perLevel + ' 颗小星星吧') + '</span>' +
+        '<span class="continue-sub">' + (started ? '已获得 ' + best + ' / ' + perLevel + ' 颗星，可以再挑战一次刷新成绩' : '这一关还没开始，去收集 ' + perLevel + ' 颗小星星吧') + '</span>' +
       '</span>' +
       '<span class="continue-go">继续闯关 <span aria-hidden="true">→</span></span>' +
     '</button>';
@@ -649,7 +670,7 @@
     var best = state.bestStars[lv.id] || 0;
     var full = best >= perLevel;
     var locked = !isLevelUnlocked(lv.index);
-    var started = best > 0;
+    var started = best > 0 || isLevelPassed(lv);
     var side = lv.unitNodeIndex % 2 === 0 ? 'slot-left' : 'slot-right';
     var statusCls = locked ? 'lv-status lv-status--lock' : (full ? 'lv-status lv-status--full' : (started ? 'lv-status lv-status--rec' : 'lv-status'));
     var statusTxt = locked ? '未解锁' : (full ? '满星通关' : (started ? '继续挑战' : '待探索'));
@@ -675,10 +696,10 @@
     }
     var cardCls = 'level-card theme-' + lv.theme + (full ? ' is-complete' : '') + (locked ? ' is-locked' : '');
     var aria = locked
-      ? lv.kicker + '，' + lv.name + '，尚未解锁，需要先在前一关拿到满星'
+      ? lv.kicker + '，' + lv.name + '，尚未解锁，完成前一关即可解锁'
       : lv.kicker + '，' + lv.name + '，' + lv.tagline + '，最好成绩 ' + best + ' 颗星，共 ' + perLevel + ' 颗' + (full ? '，已满星' : '');
-    var goText = locked ? '🔒 满星解锁' : (full ? '再玩一次' : (started ? '继续闯关' : '去闯关'));
-    var scoreText = locked ? '先拿到满星' : (best > 0 ? best + ' / ' + perLevel + ' 颗星' : '还没收集星星');
+    var goText = locked ? '🔒 完成前一关解锁' : (full ? '再玩一次' : (started ? '继续闯关' : '去闯关'));
+    var scoreText = locked ? '先完成前一关' : (best > 0 ? best + ' / ' + perLevel + ' 颗星' : '还没收集星星');
     var badge = locked
       ? '<span class="level-art-badge level-art-badge--lock">🔒</span>'
       : (full ? '<span class="level-art-badge">🏆</span>' : '');
@@ -736,9 +757,10 @@
     var completeCount = levels.filter(isLevelFull).length;
     var note = document.getElementById('map-note');
     if (note) {
-      if (total <= 0) note.textContent = '共 ' + levels.length + ' 关、' + units.length + ' 个学习单元，每关拿到 ' + perLevel + ' 颗满星，才能解锁下一关哦！';
+      if (state.freePlay) note.textContent = '自由挑战已开启：所有关卡都可以直接挑战，快去挑喜欢的关卡吧！';
+      else if (total <= 0) note.textContent = '共 ' + levels.length + ' 关、' + units.length + ' 个学习单元，完成一关就能解锁下一关，每关最多 ' + perLevel + ' 颗星哦！';
       else if (completeCount >= levels.length) note.textContent = '太厉害了！' + levels.length + ' 关全部满星通关啦！';
-      else note.textContent = '已满星通关 ' + completeCount + ' / ' + levels.length + ' 关，拿到 ' + perLevel + ' 颗满星就能解锁下一关哦！';
+      else note.textContent = '已满星通关 ' + completeCount + ' / ' + levels.length + ' 关，完成一关就能解锁下一关，不用满星也可以继续往前哦！';
     }
 
     list.innerHTML = units.map(function (u) {
@@ -969,7 +991,7 @@
     if (!lv) return;
     if (!isLevelUnlocked(lv.index)) {
       sfx('wrong');
-      toast('先在前一关拿到满星，才能解锁这里哦！', '🔒');
+      toast('先完成前一关，才能解锁这里哦！', '🔒');
       return;
     }
     if (Audio) {
@@ -1459,9 +1481,6 @@
     var s = result.stars;
     var t = result.total;
     var copy = { title: '闯关成功！', message: '', sub: '' };
-    var unlockTip = result.hasNext
-      ? ('拿到 ' + t + ' 颗满星才能解锁下一关，再挑战一次吧！')
-      : ('拿到 ' + t + ' 颗满星才能通关这一关，再挑战一次吧！');
     if (s >= t) {
       copy.message = '满分小达人，太厉害啦！';
       copy.sub = result.hasNext
@@ -1470,13 +1489,17 @@
     } else if (result.levelFull) {
       copy.title = '闯关完成！';
       copy.message = '这一关已经满星通关啦！';
-      copy.sub = '这次获得 ' + s + ' 颗小星星，最好成绩是满星 ' + t + ' 颗，可以继续去下一关，也可以再玩一次刷新成绩！';
+      copy.sub = result.hasNext
+        ? '这次获得 ' + s + ' 颗小星星，最好成绩是满星 ' + t + ' 颗，可以继续去下一关，也可以再玩一次刷新成绩！'
+        : '这次获得 ' + s + ' 颗小星星，最好成绩是满星 ' + t + ' 颗，全部关卡都满星通关啦！';
     } else {
       copy.title = '闯关完成！';
       copy.message = s >= t - 2
         ? '差一点点就满星啦！'
         : (s >= Math.ceil(t / 2) ? '坚持到底，就是了不起！' : '慢慢来，墨墨陪你一起学！');
-      copy.sub = '这次获得 ' + s + ' 颗小星星，最好成绩是 ' + result.best + ' 颗，还差 ' + (t - result.best) + ' 颗就满星啦！' + unlockTip;
+      copy.sub = '这次获得 ' + s + ' 颗小星星，最好成绩是 ' + result.best + ' 颗。' + (result.hasNext
+        ? '下一关已经为你解锁啦，也可以再玩一次刷新成绩！'
+        : '全部关卡都完成啦，再玩一次可以刷新成绩哦！');
     }
     return copy;
   }
@@ -1512,7 +1535,7 @@
     if (badges) {
       var badgeHtml = '';
       if (result.stars >= result.total) badgeHtml += '<span class="perfect-stamp">⭐ 满星小达人</span>';
-      if (result.levelFull && !result.hasNext) badgeHtml += '<span class="perfect-stamp">🏆 全部通关</span>';
+      if (result.levelPassed && !result.hasNext) badgeHtml += '<span class="perfect-stamp">🏆 全部通关</span>';
       if (result.isNewRecord && result.stars > 0) badgeHtml += '<span class="record-badge">🎉 新纪录</span>';
       badgeHtml += '<span class="best-note">最好成绩：' + result.best + ' / ' + result.total + ' 颗星</span>';
       badges.innerHTML = badgeHtml;
@@ -1543,12 +1566,12 @@
         if (levels[k].id === result.levelId) { idx = k; break; }
       }
       var next = idx >= 0 ? levels[idx + 1] : null;
-      var nextUnlocked = !!(next && result.levelFull);
+      var nextUnlocked = !!(next && result.levelPassed);
       var actionHtml = '';
       if (next && nextUnlocked) {
         actionHtml += '<button class="btn btn-primary" type="button" data-action="next-level" data-level-id="' + next.id + '" aria-label="去下一关：' + esc(next.name) + '"><span>去下一关</span><span class="btn-arrow" aria-hidden="true">→</span></button>';
       } else if (next && !nextUnlocked) {
-        actionHtml += '<button class="btn btn-cream btn-locked" type="button" disabled aria-disabled="true" title="需要满星才能解锁下一关"><span>🔒 下一关 · 满星解锁</span></button>';
+        actionHtml += '<button class="btn btn-cream btn-locked" type="button" disabled aria-disabled="true" title="完成这一关就能解锁下一关"><span>🔒 下一关 · 完成解锁</span></button>';
       }
       actionHtml += '<button class="btn ' + (nextUnlocked ? 'btn-cream' : 'btn-primary') + '" type="button" data-action="replay-level" data-level-id="' + result.levelId + '"><span aria-hidden="true">🔁</span> 再玩一次</button>';
       actionHtml += '<button class="btn btn-text" type="button" data-action="back-to-map">回到地图</button>';
@@ -1598,8 +1621,10 @@
             : '闯关成功！全部关卡都满星通关啦，你太棒了！';
         } else if (result.levelFull) {
           text = '闯关完成！这一关已经满星通关啦！';
+        } else if (result.hasNext) {
+          text = '闯关完成！你获得了 ' + result.stars + ' 颗小星星，下一关已经解锁啦，继续加油！';
         } else {
-          text = '闯关完成！你获得了 ' + result.stars + ' 颗小星星，还差 ' + (result.total - result.best) + ' 颗就满星啦，再来一次吧！';
+          text = '闯关完成！你获得了 ' + result.stars + ' 颗小星星，全部关卡都完成啦，你太棒了！';
         }
         speakText(text, { rate: 0.86 }, true);
       }, 980);
@@ -1620,6 +1645,7 @@
     var isNewRecord = stars > prevBest;
     var best = Math.max(prevBest, stars);
     state.bestStars[lv.id] = clamp(best, 0, total);
+    state.completed[lv.id] = true;
     saveProgress();
     if (state.user) {
       syncNow({ record: { levelId: lv.id, stars: stars, total: total } });
@@ -1639,6 +1665,7 @@
       total: total,
       best: state.bestStars[lv.id],
       levelFull: state.bestStars[lv.id] >= total,
+      levelPassed: true,
       hasNext: hasNext,
       isNewRecord: isNewRecord,
       questions: round.questions.map(function (q) {
@@ -2370,8 +2397,8 @@
   function parentsModalHTML() {
     var perLevel = roundTotal();
     var cards = [
-      { icon: '🎧', title: '闯关怎么玩', text: '每一关 ' + perLevel + ' 道题，有听音选字、看拼音选字、看图识字、数一数、辨方位、词语填空和知识小测。答对一次得 1 颗星，答错会出现小提示，不会直接扣星；同一题最多可以再试一次。每关拿到 ' + perLevel + ' 颗满星，下一关才会解锁。' },
-      { icon: '📈', title: '满星解锁下一关', text: levels.length + ' 关共 ' + maxStars() + ' 颗星，覆盖统编版一年级上册 8 个单元：识字、汉语拼音、阅读和语文园地。每关只记录最好成绩，必须拿到满星才能前往下一关。学习进度只保存在这台设备的浏览器里，不会上传到网络。' },
+      { icon: '🎧', title: '闯关怎么玩', text: '每一关 ' + perLevel + ' 道题，有听音选字、看拼音选字、看图识字、数一数、辨方位、词语填空和知识小测。答对一次得 1 颗星，答错会出现小提示，不会直接扣星；同一题最多可以再试一次。完成一关就能解锁下一关，不用拿到满星也可以继续往前。' },
+      { icon: '📈', title: '过关解锁下一关', text: levels.length + ' 关共 ' + maxStars() + ' 颗星，覆盖统编版一年级上册 8 个单元：识字、汉语拼音、阅读和语文园地。每关只记录最好成绩，完成一关后下一关就会解锁，满星可以继续挑战刷新成绩。学习进度只保存在这台设备的浏览器里，不会上传到网络。' },
       { icon: '✍️', title: '字卡小屋与描红', text: '字卡小屋里可以听读音、看词语和例句，还能在田字格里描一描；还有 ' + pinyinLessons.length + ' 节拼音课、' + textLessons.length + ' 篇课文和知识宝典。描红只作趣味练习，不判断笔顺和美观。' },
       { icon: '⏰', title: '每次 5 分钟', text: '建议一次玩 1–2 关，保护小眼睛。遇到不会的字，多听几遍、多读几遍，比一次全对更重要。' }
     ];
@@ -2390,6 +2417,13 @@
           '</div>' +
         '</div>' +
         '<div class="info-grid">' + grid + '</div>' +
+        '<div class="free-play-setting">' +
+          '<span class="free-play-copy">' +
+            '<strong>自由挑战所有关卡</strong>' +
+            '<span>开启后不用按顺序解锁，地图上所有关卡都可以直接挑战。</span>' +
+          '</span>' +
+          '<button class="free-play-toggle' + (state.freePlay ? ' is-on' : '') + '" type="button" role="switch" aria-checked="' + (state.freePlay ? 'true' : 'false') + '" data-action="toggle-free-play">' + (state.freePlay ? '已开启' : '未开启') + '</button>' +
+        '</div>' +
         '<div class="info-foot">' +
           '<p>中文朗读使用浏览器自带的语音，并优先挑选清晰自然的中文发音；朗读汉字时会带上词语一起读，帮助读准字音。如果设备没有中文语音，游戏会自动用拼音提示代替“听音选字”。知识小测也支持点“读一读题目”听题。清除浏览器数据后，本机星星记录会丢失；登录账号后，星星会同步保存在云端，换设备登录也能接着闯关。</p>' +
           '<button class="btn btn-sm info-reset' + (state.resetArmed ? ' is-confirming' : '') + '" type="button" data-action="reset-progress">' +
@@ -2506,6 +2540,24 @@
     renderOverlay();
   }
 
+  function toggleFreePlay() {
+    state.freePlay = !state.freePlay;
+    saveProgress();
+    sfx('pop');
+    refreshProgressUI();
+    renderOverlay();
+    window.requestAnimationFrame(function () {
+      var btn = $('#overlay-root [data-action="toggle-free-play"]');
+      if (btn) {
+        try { btn.focus({ preventScroll: true }); } catch (err) { try { btn.focus(); } catch (e2) { /* noop */ } }
+      }
+    });
+    toast(
+      state.freePlay ? '自由挑战已开启，所有关卡都可以随便玩啦！' : '自由挑战已关闭，完成前一关解锁下一关。',
+      state.freePlay ? '🔓' : '🔒'
+    );
+  }
+
   function openExitModal() {
     if (!state.round || state.screen !== 'quiz') return;
     state.lastFocused = document.activeElement;
@@ -2564,6 +2616,7 @@
       state.resetTimer = null;
     }
     levels.forEach(function (lv) { state.bestStars[lv.id] = 0; });
+    state.completed = {};
     state.cardsFilter = 'all';
     state.writeFilter = 'all';
     state.lastResult = null;
@@ -2738,8 +2791,10 @@
       var cur = state.bestStars[lv.id] || 0;
       if (replace) {
         state.bestStars[lv.id] = cloudStars;
+        state.completed[lv.id] = cloudStars > 0;
       } else if (cloudStars > cur) {
         state.bestStars[lv.id] = cloudStars;
+        state.completed[lv.id] = true;
       } else if (cur > cloudStars) {
         localAhead = true;
       }
@@ -2937,7 +2992,7 @@
     var timeText = state.lastSyncedAt ? ('最近同步：' + formatSyncTime(state.lastSyncedAt)) : '刚刚完成同步';
     var lv = latestProgressLevel();
     var nextText = lv
-      ? ('第 ' + lv.seq + ' 关 · ' + lv.name + '（还差 ' + Math.max(0, roundTotal() - (state.bestStars[lv.id] || 0)) + ' 颗满星）')
+      ? ('第 ' + lv.seq + ' 关 · ' + lv.name + '（最好成绩 ' + (state.bestStars[lv.id] || 0) + ' / ' + roundTotal() + ' 颗星）')
       : '全部关卡都满星通关啦！';
     var initial = String(state.user.username || '墨').slice(0, 1);
     return '<div class="account-user-card">' +
@@ -3141,9 +3196,11 @@
     } catch (err) {
       saved = null;
     }
+    state.completed = {};
     levels.forEach(function (lv) {
       var n = saved && typeof saved === 'object' ? Number(saved[lv.id]) : 0;
       state.bestStars[lv.id] = Number.isFinite(n) ? clamp(Math.floor(n), 0, roundTotal()) : 0;
+      if (state.bestStars[lv.id] > 0) state.completed[lv.id] = true;
     });
   }
 
@@ -3319,6 +3376,9 @@
       case 'toggle-sound':
         toggleSound();
         break;
+      case 'toggle-free-play':
+        toggleFreePlay();
+        break;
       case 'open-parents':
         openParents();
         break;
@@ -3465,6 +3525,7 @@
       historyCount: state.history.length,
       latestLevelId: latestLv ? latestLv.id : null,
       soundOn: state.soundOn,
+      freePlay: !!state.freePlay,
       ttsAvailable: state.ttsAvailable,
       totalStars: totalStars(),
       maxStars: maxStars(),
