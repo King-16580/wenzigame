@@ -1,9 +1,7 @@
-name: Deploy to ECS
+name: Deploy to ECS (Manual)
 
+# CD：只在 GitHub Actions 页面手动触发，不随 commit 自动部署
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 # 同一时间只允许一个部署任务，避免两次发布互相覆盖
@@ -62,8 +60,12 @@ jobs:
           echo "image=${IMAGE}" >> "$GITHUB_OUTPUT"
           docker build --tag "$IMAGE" --tag "${IMAGE_REPO}:latest" .
           docker push "$IMAGE"
-          docker push "${IMAGE_REPO}:latest"
-          echo "已推送镜像：$IMAGE"
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            docker push "${IMAGE_REPO}:latest"
+            echo "已推送镜像：$IMAGE 和 latest"
+          else
+            echo "已推送镜像：$IMAGE（非 main 分支不更新 latest）"
+          fi
 
   deploy:
     name: 部署到 ECS

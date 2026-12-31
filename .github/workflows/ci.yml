@@ -1,0 +1,29 @@
+name: CI
+
+# CI：每次 commit 推送到任意分支时自动运行，只做检查和镜像构建验证，不部署
+on:
+  push:
+    branches:
+      - '**'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: 语法检查与镜像构建验证
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 语法检查
+        run: npm run check
+
+      - name: 验证 Docker 镜像可构建
+        run: docker build --tag wenzi-ci:ci .
